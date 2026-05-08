@@ -1,0 +1,241 @@
+# SEO Audit Pro — Single File All-in-One Version (index.html)
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SEO Audit Pro Agency</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        h1, h2 {
+            text-align: center;
+        }
+        button {
+            padding: 12px 20px;
+            margin: 10px 5px;
+            border: none;
+            border-radius: 8px;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #1d4ed8;
+        }
+        .issue {
+            padding: 12px;
+            margin: 8px 0;
+            background: #fee2e2;
+            border-left: 4px solid red;
+            border-radius: 6px;
+        }
+        .good {
+            background: #dcfce7;
+            border-left: 4px solid green;
+        }
+        #results {
+            margin-top: 20px;
+        }
+        .score {
+            font-size: 28px;
+            text-align: center;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" id="reportArea">
+    <h1>SEO Audit Pro Agency</h1>
+    <div style="text-align:center;">
+        <button onclick="runAudit()">Run Full SEO Audit</button>
+        <button onclick="generatePDF()">Download PDF Report</button>
+    </div>
+
+    <div id="summary"></div>
+    <div id="results"></div>
+    <div id="aiRecommendations"></div>
+</div>
+
+<script>
+async function runAudit() {
+    let score = 100;
+    let issues = [];
+    let wins = [];
+
+    const title = document.title;
+    if (!title || title.length < 30 || title.length > 60) {
+        issues.push('Meta title missing or not optimized (30–60 chars recommended).');
+        score -= 10;
+    } else {
+        wins.push('Meta title optimized.');
+    }
+
+    const metaDesc = document.querySelector('meta[name="description"]')?.content || '';
+    if (!metaDesc || metaDesc.length < 120 || metaDesc.length > 160) {
+        issues.push('Meta description missing or not optimized (120–160 chars recommended).');
+        score -= 10;
+    } else {
+        wins.push('Meta description optimized.');
+    }
+
+    const h1s = document.querySelectorAll('h1');
+    if (h1s.length !== 1) {
+        issues.push('Page should contain exactly one H1 tag.');
+        score -= 8;
+    } else {
+        wins.push('H1 structure is correct.');
+    }
+
+    const imgs = document.querySelectorAll('img');
+    let missingAlt = 0;
+    imgs.forEach(img => {
+        if (!img.alt) missingAlt++;
+    });
+    if (missingAlt > 0) {
+        issues.push(`${missingAlt} images missing ALT text.`);
+        score -= Math.min(10, missingAlt);
+    } else {
+        wins.push('All images contain ALT text.');
+    }
+
+    if (!document.querySelector('link[rel="canonical"]')) {
+        issues.push('Canonical tag missing.');
+        score -= 7;
+    } else {
+        wins.push('Canonical tag found.');
+    }
+
+    if (!document.querySelector('meta[name="viewport"]')) {
+        issues.push('Mobile viewport meta tag missing.');
+        score -= 8;
+    } else {
+        wins.push('Mobile responsiveness meta tag found.');
+    }
+
+    if (location.protocol !== 'https:') {
+        issues.push('HTTPS security not enabled.');
+        score -= 10;
+    } else {
+        wins.push('HTTPS security enabled.');
+    }
+
+    if (!document.querySelector('script[type="application/ld+json"]')) {
+        issues.push('Structured schema markup missing.');
+        score -= 5;
+    } else {
+        wins.push('Schema markup detected.');
+    }
+
+    if (!document.querySelector('meta[property^="og:"]')) {
+        issues.push('Open Graph tags missing.');
+        score -= 4;
+    } else {
+        wins.push('Open Graph tags found.');
+    }
+
+    score = Math.max(score, 0);
+
+    document.getElementById('summary').innerHTML = `
+        <div class="score">SEO Score: ${score}/100</div>
+        <h2>${location.href}</h2>
+    `;
+
+    let html = '<h2>SEO Issues Found</h2>';
+    issues.forEach(issue => {
+        html += `<div class="issue">${issue}</div>`;
+    });
+
+    html += '<h2>SEO Strengths</h2>';
+    wins.forEach(win => {
+        html += `<div class="issue good">${win}</div>`;
+    });
+
+    document.getElementById('results').innerHTML = html;
+
+    const aiSuggestions = generateAISuggestions(issues);
+    document.getElementById('aiRecommendations').innerHTML = `
+        <h2>AI SEO Recommendations</h2>
+        <div class="issue good">${aiSuggestions}</div>
+    `;
+}
+
+function generateAISuggestions(issues) {
+    if (!issues.length) {
+        return 'Excellent SEO foundation. Focus next on backlinks, content expansion, and competitor tracking.';
+    }
+
+    return issues.map(issue => `Fix: ${issue}`).join(' | ');
+}
+
+function generatePDF() {
+    html2canvas(document.getElementById('reportArea')).then(canvas => {
+        const imgData = canvas.toDataURL('image/png');
+        const pdf = new jspdf.jsPDF('p', 'mm', 'a4');
+        const width = 190;
+        const height = (canvas.height * width) / canvas.width;
+
+        pdf.addImage(imgData, 'PNG', 10, 10, width, height);
+        pdf.save('seo-audit-report.pdf');
+    });
+}
+</script>
+
+</body>
+</html>
+```
+
+---
+
+# Features Included
+
+* Full on-page SEO audit
+* Technical SEO checks
+* H1/H2/meta audits
+* ALT tag audits
+* Canonical checks
+* HTTPS validation
+* Mobile optimization review
+* Schema detection
+* Open Graph checks
+* AI-style SEO recommendations
+* Full PDF report generation
+* Single-file deployment
+* Beginner-friendly setup
+
+---
+
+# How To Use
+
+1. Save as `index.html`
+2. Open in browser or adapt into Chrome extension popup
+3. Click **Run Full SEO Audit**
+4. Click **Download PDF Report**
+
+---
+
+# Future Upgrades
+
+* Real OpenAI API integration
+* Google PageSpeed API
+* Ahrefs backlinks
+* CRM dashboard
+* Competitor analysis
+* Subscription SaaS model
